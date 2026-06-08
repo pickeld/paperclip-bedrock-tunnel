@@ -1,6 +1,6 @@
-# aws-cred-tunnel
+# paperclip-bedrock-tunnel
 
-Forward AWS credentials to remote Docker containers without ever storing secrets on the remote host. Two-sided solution: **server** (credential proxy + SSH tunnel) and **client** (Docker/Paperclip adapter configuration).
+Bedrock adapter for [Paperclip](https://github.com/paperclipai/paperclip) — forward AWS credentials to remote Docker containers without ever storing secrets on the remote host. Two-sided solution: **server** (credential proxy + SSH tunnel) and **client** (Paperclip agent adapter configuration).
 
 ## How It Works
 
@@ -43,8 +43,8 @@ Forward AWS credentials to remote Docker containers without ever storing secrets
 ### Server Side (your Mac)
 
 ```bash
-git clone https://github.com/pickeld/aws-cred-tunnel.git
-cd aws-cred-tunnel/server
+git clone https://github.com/pickeld/paperclip-bedrock-tunnel.git
+cd paperclip-bedrock-tunnel/server
 chmod +x install.sh
 ./install.sh <remote-host> [remote-user] [ssh-key-path]
 ```
@@ -58,7 +58,7 @@ This installs:
 
 ```bash
 # Verify the tunnel is working
-cd aws-cred-tunnel/client
+cd paperclip-bedrock-tunnel/client
 chmod +x healthcheck.sh
 ./healthcheck.sh [container-name]
 
