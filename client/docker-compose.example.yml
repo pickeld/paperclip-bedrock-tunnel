@@ -1,0 +1,50 @@
+# Example docker-compose for Paperclip with Bedrock credential tunnel
+#
+# Prerequisites:
+#   1. Server-side: aws-cred-tunnel proxy + SSH tunnel running (see ../server/)
+#   2. GatewayPorts=yes enabled on this host's sshd
+#   3. Port 19999 reachable from Docker containers via host-gateway
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3100:3100"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database
+      - DATABASE_URL=postgresql://paperclip:paperclip@db:5432/paperclip
+
+      # Bedrock credentials via tunnel (picked up by spawned Claude processes)
+      - CLAUDE_CODE_USE_BEDROCK=1
+      - AWS_CONTAINER_CREDENTIALS_FULL_URI=http://host-gateway:19999/
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_REGION=us-east-1
+    extra_hosts:
+      - "host-gateway:host-gateway"
+    volumes:
+      - paperclip-data:/paperclip
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=paperclip
+      - POSTGRES_PASSWORD=paperclip
+      - POSTGRES_DB=paperclip
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperclip"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  paperclip-data:
+  db-data:
